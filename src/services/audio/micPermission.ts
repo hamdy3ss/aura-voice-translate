@@ -27,7 +27,7 @@ export const MIC_MESSAGES: Record<MicProblem, string> = {
   embedded:
     'This page is running inside a frame that blocks the microphone (e.g. the Claude preview), so no prompt can appear. Run the app yourself (npm run dev, or npm run dev:https on a phone) and open it in its own browser tab. · الصفحة شغالة جوه إطار بيمنع المايك (زي المعاينة)، فمفيش رسالة إذن هتظهر — شغّل التطبيق بنفسك (npm run dev) وافتحه في تاب لوحده.',
   denied:
-    'Microphone access is blocked for this site. Click the lock/tune icon in the address bar → Microphone → Allow, then reload. On iPhone: Settings → Safari → Microphone. · المايك متقفل للموقع ده: دوس على أيقونة القفل جنب الرابط ← Microphone ← Allow وبعدين اعمل Reload.',
+    'Microphone access is blocked. Browser: tap the lock icon next to the address → Microphone → Allow, then reload. iPhone: Settings → Safari → Microphone. Android app: Settings → Apps → AURA → Permissions → Microphone → Allow. · المايك متقفل: في المتصفح دوس على القفل جنب الرابط ← Microphone ← Allow. في تطبيق الأندرويد: الإعدادات ← التطبيقات ← AURA ← الأذونات ← الميكروفون ← سماح.',
   'no-device': 'No microphone was found. Plug one in or check system sound settings. · مفيش مايك متوصل.',
   'in-use': 'The microphone is being used by another app. Close it and try again. · المايك مستخدم في برنامج تاني، اقفله وجرب تاني.',
   unsupported: 'This browser cannot capture audio. Use a recent Chrome, Edge or Safari. · المتصفح ده مش بيدعم المايك، استخدم Chrome أو Safari حديث.',
@@ -50,6 +50,10 @@ export async function preflightMic(): Promise<MicProblem | null> {
   // Chrome exposes the iframe's Permissions-Policy.
   const fp = (document as unknown as { featurePolicy?: { allowsFeature(f: string): boolean } }).featurePolicy;
   if (fp && !fp.allowsFeature('microphone')) return 'embedded';
+
+  // In the Android app the WebView asks for the OS microphone permission itself;
+  // the Permissions API there can report a stale state, so don't trust it.
+  if ((window as unknown as { Capacitor?: { isNativePlatform(): boolean } }).Capacitor?.isNativePlatform()) return null;
 
   try {
     const st = await navigator.permissions?.query({ name: 'microphone' as PermissionName });

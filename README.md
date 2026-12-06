@@ -102,3 +102,16 @@ half-duplex muting and state. Then register the engine in `createProvider()`.
   usually share one phone speaker.
 - Replays use the engine's recorded audio when it exists (Gemini Live). Otherwise they
   use the browser's built-in voice for the target language. Audio is not kept in history.
+
+## Android app (APK)
+
+The `android/` folder is a [Capacitor](https://capacitorjs.com) wrapper around the same web app.
+
+- Every push to `main` runs `.github/workflows/android.yml`, which builds a debug-signed APK
+  and publishes it as a GitHub Release (`AURA.apk`), so you can download it straight to a phone.
+- Local build (needs Node ≥ 24, JDK 21, Android SDK): `npm run build && npx cap sync android && cd android && ./gradlew assembleDebug`.
+- The app asks for the Android microphone permission the first time you tap the mic.
+- Text-to-speech uses the phone's native engine (`@capacitor-community/text-to-speech`), because the
+  Android WebView has no `speechSynthesis`.
+- The Android WebView has no offline speech recognition, so the **Offline Demo** engine can only take
+  typed input in the APK. Use **Gemini Nuance** or **Gemini Live** for voice.

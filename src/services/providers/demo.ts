@@ -25,7 +25,7 @@ export class DemoProvider extends BaseProvider {
     this.expect = this.cfg.langA;
     this.alive = true;
     if (!SR) {
-      this.ev.onError('This browser has no built-in speech recognition. Use Chrome/Edge/Safari, type below, or add an API key.');
+      this.ev.onError((window as any).Capacitor?.isNativePlatform?.() ? 'The Android app has no offline speech recognition. Pick Gemini Nuance or Gemini Live in Settings (needs a Gemini key), or tap Type. · التطبيق مفيهوش تعرّف صوت أوفلاين — اختار Gemini من الإعدادات أو اكتب.' : 'This browser has no built-in speech recognition. Use Chrome/Edge/Safari, type below, or add an API key.');
       return;
     }
     this.startRec();
